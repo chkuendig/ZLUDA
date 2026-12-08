@@ -4,26 +4,53 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import shlex
 import subprocess as S
 
 PLAN = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location('fold', PLAN / 'check-fold.py')
 f = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(f)
-REF = 'refs/heads/ci/independent-pr-validation-20261111'
+REF = 'refs/heads/ci/pr-preparation-20261208'
 
 
 def table():
     value = f.load(PLAN / 'independent-commits.json')
-    f.require(value['base'] == 'f4df215edbc3b6698a1c61ef7a8688fdff3872be', 'Unexpected base')
-    f.require(len(value['commits']) == 8, 'Expected six legacy and two standalone commits')
-    f.require(len({r['commit'] for r in value['commits']}) == 8, 'Duplicate source')
-    for row in value['commits']:
-        f.require(len(row['commit']) == 40 and len(row['tree']) == 40, 'Invalid source identity')
-    f.require(value['initial'] in value['commits'], 'Initial source not in table')
+    f.require(value['base'] == 'eb89ae3b23b2abaf8480e496fdd5d51f0651d330', 'Unexpected base')
+    rows = value['commits']
+    initial = value['initial']
+    f.require(initial['label'] == 'image' and initial['parent'] == value['base'],
+              'Image must be a standalone first candidate')
+    f.require([r['label'] for r in rows] == ['legacy'] * 6 + ['reachability'],
+              'Expected six legacy commits and one reachability commit')
+    f.require(len({r['commit'] for r in [initial, *rows]}) == 8, 'Duplicate source')
+    parent = value['base']
+    for row in rows:
+        f.require(row['parent'] == parent, 'Invalid combined parent chain')
+        parent = row['commit']
+    for row in [initial, *rows]:
+        f.require(all(len(row[k]) == 40 for k in ('commit', 'tree', 'parent')), 'Invalid source identity')
+    f.require(f.digest(PLAN / 'pins.json') == value['original_pins_sha256'], 'Unexpected pins')
+    pins = f.load(PLAN / 'pins.json')['jc2']
+    f.require(pins['commit'] == initial['commit'] and pins['tree'] == initial['tree'], 'Wrong initial pin')
     return value
 
+
+def preflight_history(source, value):
+    """Resolve all exact parents before provisioning or compiling the first source."""
+    initial = value['initial']
+    f.require(f.git(source, 'rev-parse', 'HEAD') == initial['commit'], 'Wrong initial HEAD')
+    rows = [initial, *value['commits']]
+    S.run(['git', '-C', str(source), 'fetch', '--no-tags', '--depth=2', 'origin',
+           *[r['commit'] for r in rows]], check=True)
+    for row in rows:
+        commit = row['commit']
+        f.require(f.git(source, 'rev-parse', commit + '^{tree}') == row['tree'],
+                  'Preflight tree mismatch: ' + commit)
+        f.require(f.git(source, 'rev-parse', commit + '^') == row['parent'],
+                  'Preflight parent mismatch: ' + commit)
+    f.require(f.git(source, 'rev-parse', 'HEAD') == initial['commit'], 'Preflight changed HEAD')
+    return {'head': initial['commit'], 'parents': rows,
+            'initial_parent': f.git(source, 'rev-parse', 'HEAD^')}
 
 f.table = table
 f.REF = REF
@@ -66,34 +93,81 @@ def focused(binary, suffixes, out):
     return receipt
 
 
-def initial():
+IMAGE_TESTS = [
+    'image_wrapper_preserves_fp_modes_and_descriptor_operands',
+    'image_wrapper_rejects_arithmetic_control_flow_and_non_image_calls',
+]
+PARSER_TESTS = [
+    'target_keeps_double_instructions_and_eight_byte_storage',
+    'cvt_keeps_double_precision_rounding_modes',
+    'legacy_texture_declaration_and_signed_selection',
+    'legacy_typed_globals32', 'legacy_sreg16_reads',
+    'legacy_tex2d_coordinates_ignore_padding',
+    'legacy_tex2d_coordinates_reject_other_pack_widths',
+    'legacy_tex1d_coordinates_ignore_padding',
+    'legacy_tex1d_coordinates_reject_other_pack_widths',
+]
+PTX_TESTS = [
+    'windows_only_golden_lines',
+    'legacy_f64_cvt_llvm', 'legacy_slct_llvm', 'legacy_slct_scalar_types',
+    'legacy_typed_globals_llvm', 'legacy_typed_globals32_metadata',
+    'legacy_global_initializers32', 'legacy_sreg16_llvm',
+    'legacy_sreg16_32_truncates_helpers', 'ordinary_mov_u16_rejects_u32_register',
+    'legacy_tex2d_coords_v4_llvm', 'legacy_tex2d_coords_v4_32_llvm',
+    'legacy_tex1d_coords_v4_llvm', 'legacy_tex1d_coords_v4_32_llvm',
+    'kernel_rooted_calls', 'unreachable_call_does_not_keep_callee',
+    'reachable_declarations_keep_source_order',
+    'test::_Z9vectorAddPKfS0_Pfi_ptx',
+    'test::vectorAdd_kernel64_ptx', 'test::vectorAdd_11_ptx',
+]
+
+
+def build_and_focus(row, packages, suites, out, *, format_image=False):
     source = Path('/src')
-    proof = f.source_proof(source, table()['initial'], table())
-    tests = focused(executable('/out/diagnostics/test-build.json', 'ptx'), [
-        'kernel_rooted_calls', 'unreachable_call_does_not_keep_callee',
-        'reachable_declarations_keep_source_order', 'test::_Z9vectorAddPKfS0_Pfi_ptx',
-    ], Path('/out/diagnostics/independent-initial'))
-    f.require(proof == f.source_proof(source, table()['initial'], table()), 'Source changed')
-    # Compilation phase succeeds independently of the recorded tests. The final
-    # aggregate checks tests.passed and fails the workflow if any test failed.
-    f.write('/out/diagnostics/INDEPENDENT-INITIAL.json', {'source': proof, 'tests': tests,
-            'not_capsule_qualification': True})
+    value = table()
+    proof = f.source_proof(source, row, value)
+    out.mkdir(exist_ok=False)
+    result = {'source': proof, 'tests': {}, 'format': [], 'passed': False,
+              'no_gpu_tests_run': True, 'not_capsule_qualification': True}
+    try:
+        argv = ['cargo', '+1.99.0', 'test', '--locked', '--offline', '--lib',
+                '--no-run', '--message-format=json', '-j', '3', *packages]
+        result['build'] = f.command(argv, out, 'build', cwd=source)
+        f.require(result['build']['returncode'] == 0, 'Test build failed')
+        for target, names in suites.items():
+            try:
+                result['tests'][target] = focused(executable(out / 'build.stdout', target),
+                                                   names, out / target)
+            except Exception as error:
+                result['tests'][target] = {'passed': False, 'error': str(error)}
+        if format_image:
+            version = f.command(['rustfmt', '+1.99.0', '--version'], out, 'rustfmt-version', cwd=source)
+            f.require(version['returncode'] == 0 and
+                      (out / 'rustfmt-version.stdout').read_text().startswith('rustfmt 1.10.0-stable'),
+                      'Unexpected pinned formatter')
+            f.check_format(source, row, out, result['format'])
+        result['passed'] = all(r['passed'] for r in result['tests'].values())
+    except Exception as error:
+        result['error'] = str(error)
+    finally:
+        f.require(proof == f.source_proof(source, row, value), 'Source changed')
+        f.write(out / 'RESULT.json', result)
+    return result
 
 
-def inside(index):
-    f.inside(index)
-    row = table()['commits'][index]
-    if row['label'] == 'context':
-        out = Path('/out/diagnostics/fold-check') / str(index)
-        argv = ['cargo', '+1.99.0', 'test', '--locked', '--offline', '-p', 'zluda', '--lib', '--no-run', '--message-format=json']
-        command = f.command(argv, out, 'context-build', cwd=Path('/src'))
-        f.require(command['returncode'] == 0, 'Context test build failed')
-        tests = focused(executable(out / 'context-build.stdout', 'nvcuda'), [
-            'destroy_context_clears_current_and_duplicate_handles',
-            'destroy_context_preserves_unrelated_current',
-            'destroy_context_rejects_primary_without_changing_stack',
-        ], out / 'context-cpu')
-        f.require(tests['passed'], 'Context CPU test failed')
+def initial():
+    value = table()
+    # A compiler/test failure is evidence, not a reason to skip independent JC2.
+    # A source identity error still fails closed.
+    build_and_focus(value['initial'], ['-p', 'llvm_zluda'],
+                    {'llvm_zluda': IMAGE_TESTS}, Path('/out/diagnostics/image'), format_image=True)
+
+
+def combined():
+    value = table()
+    build_and_focus(value['commits'][-1],
+                    ['-p', 'ptx_parser', '-p', 'ptx', '-p', 'zluda', '--features', 'ptx/ci_build'],
+                    {'ptx_parser': PARSER_TESTS, 'ptx': PTX_TESTS}, Path('/out/diagnostics/jc2-combined'))
 
 
 def run():
@@ -105,8 +179,13 @@ def run():
     dist = workspace / 'dist/jc2'
     output = dist / 'diagnostics/fold-check'
     output.mkdir(exist_ok=False)
-    first = f.load(dist / 'diagnostics/INDEPENDENT-INITIAL.json')
-    f.require(first['source']['commit'] == value['initial']['commit'], 'Wrong initial test source')
+    first = f.load(dist / 'diagnostics/image/RESULT.json')
+    preflight = f.load(dist / 'diagnostics/HISTORY-PREFLIGHT.json')
+    f.require(preflight == {'head': value['initial']['commit'],
+                            'parents': [value['initial'], *value['commits']],
+                            'initial_parent': value['base']}, 'Missing or different history preflight')
+    f.require(first['source']['commit'] == value['initial']['commit'] and
+              first['source']['tree'] == value['initial']['tree'], 'Wrong initial test source')
     f.require(not (dist / 'compiler-cache/IDENTITY.json').exists(), 'Foreign-ref cache must remain disabled')
     image = 'p400-jc2:' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
     args = ['docker', 'run', '--rm', '--platform', 'linux/amd64', '--cpus=3', '--memory=10g', '--memory-swap=10g',
@@ -119,32 +198,43 @@ def run():
         env['GIT_CONFIG_KEY_' + str(i)] = 'safe.directory'; env['GIT_CONFIG_VALUE_' + str(i)] = path
     env['GIT_CONFIG_COUNT'] = '3'
     for key, val in env.items(): args.extend(['-e', key + '=' + val])
-    S.run(args + ['--network', 'bridge', image, 'rustup', 'component', 'add', 'rustfmt', '--toolchain', '1.99.0'], check=True)
-    S.run(['git', '-C', str(source), 'fetch', '--depth=2', 'origin', value['base'], *[r['commit'] for r in value['commits']]], check=True)
+    # All history was fetched and verified before the image build. No late fetch.
+    f.source_proof(source, value['initial'], value)
     results = []
+    final = {'passed': False, 'status': 'NOT_RUN'}
     try:
         for i, row in enumerate(value['commits']):
             S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', row['commit']], check=True)
             f.source_proof(source, row, value)
             rc = S.run(args + ['--network', 'none', image, 'python3', '/plan/check-independent.py', 'inside', '--index', str(i)]).returncode
-            result = f.load(output / str(i) / 'RESULT.json')
+            receipt = output / str(i) / 'RESULT.json'
+            result = f.load(receipt) if receipt.exists() else {'status': 'MISSING_RECEIPT'}
             results.append({'commit': row['commit'], 'label': row['label'], 'returncode': rc,
                             'status': result['status'], 'passed': rc == 0 and result['status'] == 'PASS_COMPILE_AND_NO_NEW_FORMATTING'})
+        rc = S.run(args + ['--network', 'none', image, 'python3', '/plan/check-independent.py', 'combined']).returncode
+        receipt = dist / 'diagnostics/jc2-combined/RESULT.json'
+        final = f.load(receipt) if receipt.exists() else {'passed': False, 'status': 'MISSING_RECEIPT'}
+        final['passed'] = rc == 0 and final['passed']
     finally:
         S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', value['initial']['commit']], check=True)
         f.source_proof(source, value['initial'], value)
-        passed = len(results) == 8 and all(r['passed'] for r in results) and first['tests']['passed']
-        f.write(output / 'RESULT.json', {'passed': passed, 'commits': results, 'initial_tests': first['tests'],
+        passed = len(results) == 7 and all(r['passed'] for r in results) and first['passed'] and final['passed']
+        f.write(output / 'RESULT.json', {'passed': passed, 'commits': results, 'image': first, 'combined': final,
                                         'no_capsule_built_or_admitted': True, 'no_gpu_tests_run': True})
     f.require(passed, 'Independent validation failed; inspect individual receipts')
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=['initial', 'run', 'inside']); p.add_argument('--index', type=int)
+    p.add_argument('mode', choices=['preflight', 'initial', 'run', 'inside', 'combined']); p.add_argument('--index', type=int)
+    p.add_argument('--source', type=Path); p.add_argument('--output', type=Path)
     a = p.parse_args()
-    if a.mode == 'initial': initial()
+    if a.mode == 'preflight':
+        f.require(a.source is not None and a.output is not None, 'Preflight paths required')
+        f.write(a.output, preflight_history(a.source, table()))
+    elif a.mode == 'initial': initial()
+    elif a.mode == 'combined': combined()
     elif a.mode == 'run': run()
     else:
-        f.require(a.index is not None and 0 <= a.index < 8, 'Bad index')
-        inside(a.index)
+        f.require(a.index is not None and 0 <= a.index < len(table()['commits']), 'Bad index')
+        f.inside(a.index)

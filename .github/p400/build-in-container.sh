@@ -37,6 +37,14 @@ fi
 dpkg-query -W > /out/diagnostics/PACKAGES.txt
 uname -a > /out/diagnostics/UNAME.txt
 cp /etc/os-release /out/diagnostics/OS-RELEASE.txt
+# This exact CI ref runs the ordered public-source validation only.
+if [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261208" ]; then
+  test "$TARGET" = jc2
+  test "${COLLECT_ORACLES:-false}" = false
+  test "${COMPILER_CACHE_ENABLED:-false}" = false
+  python3 /plan/check-independent.py initial
+  exit
+fi
 case "$TARGET" in
   jc2) packages=(-p ptx_parser -p ptx -p zluda --features ptx/ci_build) ;;
   reference) packages=(-p zluda) ;;
@@ -70,8 +78,6 @@ fi
 if [ "${COLLECT_ORACLES:-false}" = true ]; then
   test "$TARGET" = jc2
   python3 /plan/collect-oracles.py /out/diagnostics/test-build.json /src /out/diagnostics/oracle-collection /plan/oracle-cases.json
-elif [ "$GITHUB_REF" = "refs/heads/ci/independent-pr-validation-20261111" ]; then
-  python3 /plan/check-independent.py initial
 elif [ "$GITHUB_REF" = "refs/heads/ci/legacy-ptx-split-20261111" ] || [ "$GITHUB_REF" = "refs/heads/ci/legacy-ptx-split-control-20261111" ]; then
   # Split mode: classify the CPU suite instead of requiring a green capsule.
   python3 /plan/split-suite.py

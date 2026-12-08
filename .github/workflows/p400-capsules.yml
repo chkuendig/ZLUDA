@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
-    if: github.repository == 'chkuendig/ZLUDA' && github.ref == 'refs/heads/ci/independent-pr-validation-20261111' && inputs.check_fold && inputs.target == 'jc2' && !inputs.collect_oracles
+    if: github.repository == 'chkuendig/ZLUDA' && github.ref == 'refs/heads/ci/pr-preparation-20261208' && inputs.check_fold && inputs.target == 'jc2' && !inputs.collect_oracles
     runs-on: ubuntu-22.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
@@ -41,7 +41,7 @@ jobs:
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s control/.github/p400 -p test_check_fold.py
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s control/.github/p400 -p test_check_independent.py
-          python3 -c "import json; p=json.load(open('control/.github/p400/independent-commits.json')); assert len(p['commits']) == 8"
+          python3 -c "import json; p=json.load(open('control/.github/p400/independent-commits.json')); assert len(p['commits']) == 7 and p['initial']['label'] == 'image'"
       - name: Check capsule helpers
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s control/.github/p400 -p test_capsule.py
@@ -80,7 +80,7 @@ jobs:
         env:
           FOLD_TARGET: ${{ inputs.target }}
           FOLD_ORACLES: ${{ inputs.collect_oracles || false }}
-        run: python3 -c "import json; p=json.load(open('control/.github/p400/independent-commits.json')); assert len(p['commits']) == 8"
+        run: python3 -c "import json; p=json.load(open('control/.github/p400/independent-commits.json')); assert len(p['commits']) == 7 and p['initial']['label'] == 'image'"
       - name: Record initial cloud disk capacity
         run: df -B1 / > cloud-disk-before.txt
       - name: Reclaim cloud runner tool installations
@@ -125,7 +125,7 @@ jobs:
           path: ${{ runner.temp }}/p400-${{ matrix.id }}/compiler-cache
           key: ${{ steps.compiler-toolchain.outputs.namespace }}${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.compiler-toolchain.outputs.namespace }}
-      - name: Build and package in Ubuntu 22.04
+      - name: Validate exact image-wrapper source in Ubuntu 22.04
         id: compiler-build
         env:
           TARGET: ${{ matrix.id }}
@@ -147,7 +147,7 @@ jobs:
           path: dist/${{ matrix.id }}/compiler-cache/
           if-no-files-found: ignore
           retention-days: 14
-      - name: Check every reviewed fold commit
+      - name: Check seven combined JC2 commits and focused regressions
         if: ${{ inputs.check_fold }}
         run: python3 control/.github/p400/check-independent.py run
       - name: Retain fold checks without capsule admission
@@ -157,7 +157,6 @@ jobs:
           name: fold-check-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             dist/${{ matrix.id }}/diagnostics/
-            control/FOLD-PIN-OVERRIDE.json
           if-no-files-found: error
           retention-days: 14
       - name: Upload complete capsule

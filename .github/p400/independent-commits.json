@@ -1,6 +1,6 @@
 {
-  "base": "f4df215edbc3b6698a1c61ef7a8688fdff3872be",
-  "original_pins_sha256": "5c86137b9ddd3e24b7030bad26c798cb2eab74f10b0d8244dc0734a42b4d5e97",
+  "base": "eb89ae3b23b2abaf8480e496fdd5d51f0651d330",
+  "original_pins_sha256": "9fe8b3c8ef155281aad571ced6c24dda91ecd28d7fe04208178982597a72f875",
   "split_emission_dependent_tests": [],
   "invariant_objects": {
     "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
@@ -18,68 +18,61 @@
   },
   "commits": [
     {
-      "commit": "ccae4833798114c4045176215e6e97dd0d45c574",
-      "tree": "b7251a325c825e78dfc994c6a7af5f9803d42843",
-      "parent": "f4df215edbc3b6698a1c61ef7a8688fdff3872be",
+      "commit": "e360523edaee59abd734925b3c085d3bed7d570f",
+      "tree": "65bb2885ad82ae62c682ecbb243d2d9a328a03b6",
+      "parent": "eb89ae3b23b2abaf8480e496fdd5d51f0651d330",
       "subject": "Accept the legacy map_f64_to_f32 target option",
       "label": "legacy"
     },
     {
-      "commit": "4fb766d50345e84ba28f904a8c0a33b7c77413bb",
-      "tree": "18be2e6d36c69137007b82389fc71c84a77bc052",
-      "parent": "ccae4833798114c4045176215e6e97dd0d45c574",
+      "commit": "4488cf338abbb4ee77397d8eeea277b4397fe4e1",
+      "tree": "4c531d37a4adce0c272afb200a2cda81a4be5e34",
+      "parent": "e360523edaee59abd734925b3c085d3bed7d570f",
       "subject": "Parse legacy texture declarations and signed selections",
       "label": "legacy"
     },
     {
-      "commit": "cbca0d57476a83ba1eac428cd62f68e32483a2d5",
-      "tree": "07627dde3d60459d9db2a076df16571005799e9a",
-      "parent": "4fb766d50345e84ba28f904a8c0a33b7c77413bb",
+      "commit": "b248f6aa2a6c3633ef8c49ad55467d368a752c4c",
+      "tree": "9d645836fe9149c124de8b3f9daaeb6ee11516a3",
+      "parent": "4488cf338abbb4ee77397d8eeea277b4397fe4e1",
       "subject": "Support typed globals in 32-bit PTX modules",
       "label": "legacy"
     },
     {
-      "commit": "e078435b0e656fb39a6600022d7a26c5e3aa944e",
-      "tree": "250e6a2387cd7151de08ef2cba6edd5924ecba82",
-      "parent": "cbca0d57476a83ba1eac428cd62f68e32483a2d5",
+      "commit": "61438c4749b6af995dcbd1af8f294a2bb57af408",
+      "tree": "6c276dc81e4749a1751eea4c31f6f2a8cf798eff",
+      "parent": "b248f6aa2a6c3633ef8c49ad55467d368a752c4c",
       "subject": "Truncate legacy 16-bit special-register reads",
       "label": "legacy"
     },
     {
-      "commit": "5e47e6b5f8b57bab986289974557b9616a4c08bd",
-      "tree": "19437d000e0446e069a0c49638c3cbc884aee191",
-      "parent": "e078435b0e656fb39a6600022d7a26c5e3aa944e",
+      "commit": "22ec8c7e55e1c8c7a6cc64b8a756f1ce39555b8e",
+      "tree": "61188c5f86ae3acc1a769fa1af9bbc3392f521aa",
+      "parent": "61438c4749b6af995dcbd1af8f294a2bb57af408",
       "subject": "Accept padded legacy 2D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "7af79191c602f61eafd9d1a174ce09efef7d782a",
-      "tree": "56319a41d6d733f834f2f98dcc947165d275b190",
-      "parent": "5e47e6b5f8b57bab986289974557b9616a4c08bd",
+      "commit": "6f3019dec1432b9944f4458086e049f77371e3d2",
+      "tree": "7ee348c22fa2ed4b67614af2684e6cb6e4c1d553",
+      "parent": "22ec8c7e55e1c8c7a6cc64b8a756f1ce39555b8e",
       "subject": "Accept padded legacy 1D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "d899d1bd3959332e21e0e14be05af7acd31661db",
-      "tree": "6bb957b0eda7cb44cae37cedbb05030ef02d746e",
-      "parent": "f4df215edbc3b6698a1c61ef7a8688fdff3872be",
+      "commit": "7c7bef3b4aa04f5548a20c3affd316ccba5c3e54",
+      "tree": "85d10b73f1ce8b698f0442608d24563348d3ad3e",
+      "parent": "6f3019dec1432b9944f4458086e049f77371e3d2",
       "subject": "Remove functions unreachable from kernels",
-      "label": "unreachable"
-    },
-    {
-      "commit": "ab6692134c7a9389875b62c74556e58704e251f4",
-      "tree": "f59831e6eafba05c22a8d1feb160bb7cc227c6f9",
-      "parent": "f4df215edbc3b6698a1c61ef7a8688fdff3872be",
-      "subject": "Reject primary context destruction and detach destroyed handles",
-      "label": "context"
+      "label": "reachability"
     }
   ],
   "control": true,
   "initial": {
-    "commit": "d899d1bd3959332e21e0e14be05af7acd31661db",
-    "tree": "6bb957b0eda7cb44cae37cedbb05030ef02d746e",
-    "parent": "f4df215edbc3b6698a1c61ef7a8688fdff3872be",
-    "subject": "Remove functions unreachable from kernels",
-    "label": "unreachable"
+    "commit": "f85e463a41d87159af9c67a6ba5212aa10d3bf0d",
+    "tree": "2f733fb206286c3faeaa0f3d4f28524df6de556b",
+    "parent": "eb89ae3b23b2abaf8480e496fdd5d51f0651d330",
+    "subject": "Inline transparent AMDGPU image wrappers before optimization",
+    "label": "image"
   }
 }

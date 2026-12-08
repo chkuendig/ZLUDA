@@ -178,6 +178,26 @@ def edition(source, path):
     raise RuntimeError('No owning Cargo.toml')
 
 
+def check_format(source, row, out, results):
+    changed = added_lines(git(source, 'diff', row['parent'], row['commit'], '-U0'))
+    paths = git(source, 'diff', '--name-only', row['parent'], row['commit']).splitlines()
+    for number, name in enumerate(path for path in paths if path.endswith('.rs')):
+        path = source / name
+        if not path.exists():
+            results.append({'root': name, 'deleted': True})
+            continue
+        receipt = command(['rustfmt', '+1.99.0', '--check', '--edition', edition(source, path),
+                           str(path)], out, 'fmt-' + str(number), cwd=source)
+        text = (out / ('fmt-' + str(number) + '.stdout')).read_text()
+        errors = (out / ('fmt-' + str(number) + '.stderr')).read_text()
+        require(not errors, 'Formatter warning or error; not a diff')
+        require(receipt['returncode'] in (0, 1), 'Formatter execution failed')
+        hunks = classify_fmt(text, source, changed) if receipt['returncode'] == 1 else []
+        require(receipt['returncode'] != 0 or not text, 'Unexpected successful formatter output')
+        results.append({'root': name, 'command': receipt, 'hunks': hunks})
+        require(not any(h['classification'] == 'NEW_FAIL' for h in hunks), 'New formatting drift')
+
+
 def inside(index):
     value = table()
     commits = value['commits']
@@ -208,6 +228,11 @@ def inside(index):
             if name in ('check', 'check-tool'):
                 fresh = []
                 wanted = {'ptx_parser', 'ptx', 'nvcuda'} if name == 'check' else {'zoc'}
+                # The initial image build used a different llvm_zluda tree.
+                # On transition to the independent JC2 branch, require Cargo
+                # to recompile the bridge crate rather than carry image code.
+                if name == 'check' and index == 0 and value.get('initial', {}).get('label') == 'image':
+                    wanted.add('llvm_zluda')
                 for line in (out / (name + '.stdout')).read_text().splitlines():
                     item = json.loads(line)
                     if item.get('reason') == 'compiler-artifact':
@@ -217,23 +242,7 @@ def inside(index):
                             fresh.append(target)
                 require(set(fresh) == wanted, 'Missing source check artifacts')
                 receipt['fresh_source_metadata_targets'] = sorted(set(fresh))
-        changed = added_lines(git(source, 'diff', row['parent'], row['commit'], '-U0'))
-        paths = git(source, 'diff', '--name-only', row['parent'], row['commit']).splitlines()
-        for number, name in enumerate(path for path in paths if path.endswith('.rs')):
-            path = source / name
-            if not path.exists():
-                result['format'].append({'root': name, 'deleted': True})
-                continue
-            receipt = command(['rustfmt', '+1.99.0', '--check', '--edition', edition(source, path),
-                               str(path)], out, 'fmt-' + str(number), cwd=source)
-            text = (out / ('fmt-' + str(number) + '.stdout')).read_text()
-            errors = (out / ('fmt-' + str(number) + '.stderr')).read_text()
-            require(not errors, 'Formatter warning or error; not a diff')
-            require(receipt['returncode'] in (0, 1), 'Formatter execution failed')
-            hunks = classify_fmt(text, source, changed) if receipt['returncode'] == 1 else []
-            require(receipt['returncode'] != 0 or not text, 'Unexpected successful formatter output')
-            result['format'].append({'root': name, 'command': receipt, 'hunks': hunks})
-            require(not any(h['classification'] == 'NEW_FAIL' for h in hunks), 'New formatting drift')
+        check_format(source, row, out, result['format'])
         result['source_after'] = source_proof(source, row, value)
         require(result['source_before'] == result['source_after'], 'Source changed during checks')
         result['status'] = 'PASS_COMPILE_AND_NO_NEW_FORMATTING'
