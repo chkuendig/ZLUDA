@@ -1,0 +1,48 @@
+name: JC2 Windows compiler regression tests
+on:
+  push:
+    branches: [ci/pr-windows-check-20261209-r2]
+permissions:
+  contents: read
+concurrency:
+  group: p400-capsules-20261107
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 3
+      CARGO_BUILD_JOBS: 3
+      CARGO_TARGET_DIR: D:\zt
+      RUSTFLAGS: -Ctarget-feature=+crt-static -Clink-arg=/DELAYLOAD:amdhip64_7.dll -Clink-arg=delayimp.lib
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          ref: 3c49ad5092c656176cafac8b1367a585fd9a9d46
+          lfs: true
+      - name: Verify exact source and obtain compiler dependencies
+        working-directory: src
+        run: |
+          if ((git rev-parse HEAD) -ne '3c49ad5092c656176cafac8b1367a585fd9a9d46') { throw "Wrong source revision" }
+          if ((git rev-parse HEAD:ext/llvm-project) -ne 'ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b') { throw "Wrong LLVM revision" }
+          git -c core.longpaths=true submodule update --init --depth=1 --jobs=3 -- ext/llvm-project ext/HiGHS
+      - name: Build and run Windows regression tests
+        shell: cmd
+        working-directory: src
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          rustup toolchain install 1.99.0 --profile minimal || exit /b 1
+          cargo +1.99.0 test --locked --lib -p ptx --features ci_build --no-run --message-format=json -j 3 > ../windows-build.jsonl || exit /b 1
+          python ../control/.github/p400/windows-focused.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jc2-windows-validation
+          path: |
+            windows-build.jsonl
+            windows-results/
