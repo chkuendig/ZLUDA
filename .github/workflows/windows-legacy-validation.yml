@@ -1,7 +1,7 @@
 name: JC2 Windows compiler regression tests
 on:
   push:
-    branches: [ci/pr-windows-check-20261209-r2]
+    branches: [ci/pr-windows-check-20261209-r3]
 permissions:
   contents: read
 concurrency:
@@ -23,13 +23,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: src
-          ref: 3c49ad5092c656176cafac8b1367a585fd9a9d46
+          ref: 26affa4f65eaa1dd43ee7d6ee0b5ab2c3f20aed9
           lfs: true
       - name: Verify exact source and obtain compiler dependencies
         working-directory: src
         run: |
-          if ((git rev-parse HEAD) -ne '3c49ad5092c656176cafac8b1367a585fd9a9d46') { throw "Wrong source revision" }
+          if ((git rev-parse HEAD) -ne '26affa4f65eaa1dd43ee7d6ee0b5ab2c3f20aed9') { throw "Wrong source revision" }
           if ((git rev-parse HEAD:ext/llvm-project) -ne 'ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b') { throw "Wrong LLVM revision" }
+          git config --get core.autocrlf
+          git ls-files --eol -- ptx/src/test/ll > ../windows-eol.txt
+          python -c "from pathlib import Path; files=list(Path('ptx/src/test/ll').glob('*.ll')); assert files and all(b'\r\n' not in f.read_bytes() for f in files)"
+          if ($LASTEXITCODE -ne 0) { throw "IR fixtures were checked out with CRLF" }
           git -c core.longpaths=true submodule update --init --depth=1 --jobs=3 -- ext/llvm-project ext/HiGHS
       - name: Build and run Windows regression tests
         shell: cmd
@@ -38,11 +42,13 @@ jobs:
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           rustup toolchain install 1.99.0 --profile minimal || exit /b 1
           cargo +1.99.0 test --locked --lib -p ptx --features ci_build --no-run --message-format=json -j 3 > ../windows-build.jsonl || exit /b 1
+          set "TEST_PTX_LLVM_FAIL_DIR=%CD%\..\windows-results\actual-llvm"
           python ../control/.github/p400/windows-focused.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: jc2-windows-validation
           path: |
+            windows-eol.txt
             windows-build.jsonl
             windows-results/
