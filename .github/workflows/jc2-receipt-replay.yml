@@ -1,0 +1,29 @@
+name: Replay Linux CPU comparison
+on:
+  push:
+    branches: [ci/pr-receipt-replay-20261209]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'chkuendig/ZLUDA'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify and compare the two saved compiler runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/chkuendig/ZLUDA/actions/artifacts/16301498602/zip > results.zip
+          echo 'a1a528a60fcdaac4c4ab906be3ca57a6ecbf49b4789c71fa81edb0643ad73286  results.zip' | sha256sum -c -
+          unzip -q results.zip -d receipts
+          python3 -B .github/p400/check-independent.py compare --source receipts/full-cpu --output COMPARISON.json
+          cat COMPARISON.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-cpu-comparison
+          path: COMPARISON.json

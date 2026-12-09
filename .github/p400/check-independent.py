@@ -170,6 +170,28 @@ def combined():
                     {'ptx_parser': PARSER_TESTS, 'ptx': PTX_TESTS}, Path('/out/diagnostics/jc2-combined'))
 
 
+def compare_cpu(directory, value):
+    arms = {}
+    outputs = {}
+    for arm, commit in [('baseline', value['base']), ('candidate', value['commits'][-1]['commit'])]:
+        path = directory / arm
+        receipt = f.load(path / 'RESULT.json')
+        f.require(receipt['source'] == commit, 'Wrong full CPU source: ' + arm)
+        arms[arm] = receipt['tests']
+        f.require(set(arms[arm]) == {'ptx_parser', 'ptx'}, 'Incomplete CPU targets')
+        outputs[arm] = {file.name: f.digest(file) for file in (path / 'actual-llvm').glob('*.ll')}
+    regressions = {}
+    for target, baseline in arms['baseline'].items():
+        candidate = arms['candidate'][target]
+        regressions[target] = sorted(
+            {name for name, status in candidate.items() if status != 'ok' and baseline.get(name) != status}
+            | (baseline.keys() - candidate.keys())
+        )
+    f.require(all(outputs['baseline'].get(name) == digest for name, digest in outputs['candidate'].items()),
+              'Candidate emitted a different failure IR dump')
+    return regressions
+
+
 def run():
     f.require(os.environ['GITHUB_REF'] == REF, 'Wrong ref')
     value = table()
@@ -215,25 +237,19 @@ def run():
         receipt = dist / 'diagnostics/jc2-combined/RESULT.json'
         final = f.load(receipt) if receipt.exists() else {'passed': False, 'status': 'MISSING_RECEIPT'}
         final['passed'] = rc == 0 and final['passed']
-        full_results = {}
+        final['full_cpu_completed'] = False
         for arm, commit in [('candidate', value['commits'][-1]['commit']), ('baseline', value['base'])]:
             S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', commit], check=True)
             S.run(args + ['--network', 'none', image, 'python3', '/plan/full-cpu.py', arm], check=True)
-            full_results[arm] = f.load(dist / 'diagnostics/full-cpu' / arm / 'RESULT.json')['tests']
-        regressions = {}
-        for target, baseline in full_results['baseline'].items():
-            candidate = full_results['candidate'][target]
-            regressions[target] = sorted(
-                {name for name, status in candidate.items() if status != 'ok' and baseline.get(name) != status}
-                | (baseline.keys() - candidate.keys())
-            )
-        f.write(dist / 'diagnostics/full-cpu/COMPARISON.json', regressions)
+        regressions = compare_cpu(dist / 'diagnostics/full-cpu', value)
+        f.write(output / 'COMPARISON.json', regressions)
+        final['full_cpu_completed'] = True
         final['full_cpu_regressions'] = regressions
         final['passed'] = final['passed'] and not any(regressions.values())
     finally:
         S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', value['initial']['commit']], check=True)
         f.source_proof(source, value['initial'], value)
-        passed = len(results) == 7 and all(r['passed'] for r in results) and first['passed'] and final['passed']
+        passed = len(results) == 7 and all(r['passed'] for r in results) and first['passed'] and final['passed'] and final.get('full_cpu_completed', False)
         f.write(output / 'RESULT.json', {'passed': passed, 'commits': results, 'image': first, 'combined': final,
                                         'no_capsule_built_or_admitted': True, 'no_gpu_tests_run': True})
     f.require(passed, 'Independent validation failed; inspect individual receipts')
@@ -241,12 +257,17 @@ def run():
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=['preflight', 'initial', 'run', 'inside', 'combined']); p.add_argument('--index', type=int)
+    p.add_argument('mode', choices=['preflight', 'initial', 'run', 'inside', 'combined', 'compare']); p.add_argument('--index', type=int)
     p.add_argument('--source', type=Path); p.add_argument('--output', type=Path)
     a = p.parse_args()
     if a.mode == 'preflight':
         f.require(a.source is not None and a.output is not None, 'Preflight paths required')
         f.write(a.output, preflight_history(a.source, table()))
+    elif a.mode == 'compare':
+        f.require(a.source is not None and a.output is not None, 'Comparison paths required')
+        regressions = compare_cpu(a.source, table())
+        f.write(a.output, regressions)
+        f.require(not any(regressions.values()), 'Full CPU regressions')
     elif a.mode == 'initial': initial()
     elif a.mode == 'combined': combined()
     elif a.mode == 'run': run()
