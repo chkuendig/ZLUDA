@@ -10,7 +10,7 @@ PLAN = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location('fold', PLAN / 'check-fold.py')
 f = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(f)
-REF = 'refs/heads/ci/pr-preparation-20261208'
+REF = 'refs/heads/ci/pr-preparation-20261209'
 
 
 def table():
@@ -111,7 +111,7 @@ PTX_TESTS = [
     'windows_only_golden_lines',
     'legacy_f64_cvt_llvm', 'legacy_slct_llvm', 'legacy_slct_scalar_types',
     'legacy_typed_globals_llvm', 'legacy_typed_globals32_metadata',
-    'legacy_global_initializers32', 'legacy_sreg16_llvm',
+    'legacy_global_size_overflow32', 'legacy_global_initializers32', 'legacy_sreg16_llvm',
     'legacy_sreg16_32_truncates_helpers', 'ordinary_mov_u16_rejects_u32_register',
     'legacy_tex2d_coords_v4_llvm', 'legacy_tex2d_coords_v4_32_llvm',
     'legacy_tex1d_coords_v4_llvm', 'legacy_tex1d_coords_v4_32_llvm',

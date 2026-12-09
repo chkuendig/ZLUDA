@@ -1,6 +1,6 @@
 {
   "base": "eb89ae3b23b2abaf8480e496fdd5d51f0651d330",
-  "original_pins_sha256": "9fe8b3c8ef155281aad571ced6c24dda91ecd28d7fe04208178982597a72f875",
+  "original_pins_sha256": "e7de99fe1e631017228cb2f1ba7fa5793ba4654168bfff675d4f9fa310d40f24",
   "split_emission_dependent_tests": [],
   "invariant_objects": {
     "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
@@ -32,45 +32,45 @@
       "label": "legacy"
     },
     {
-      "commit": "b248f6aa2a6c3633ef8c49ad55467d368a752c4c",
-      "tree": "9d645836fe9149c124de8b3f9daaeb6ee11516a3",
+      "commit": "7819d1ac32229b7bff990721fe5627e53149e38a",
+      "tree": "3c32df115f446f5d897b99c1f348173bafadb1d0",
       "parent": "4488cf338abbb4ee77397d8eeea277b4397fe4e1",
       "subject": "Support typed globals in 32-bit PTX modules",
       "label": "legacy"
     },
     {
-      "commit": "61438c4749b6af995dcbd1af8f294a2bb57af408",
-      "tree": "6c276dc81e4749a1751eea4c31f6f2a8cf798eff",
-      "parent": "b248f6aa2a6c3633ef8c49ad55467d368a752c4c",
+      "commit": "3fff6e7838b3165cac377835fcf8aa99be4a0904",
+      "tree": "c14f53b23bad34245fc58e0617b5ff3e6ada493e",
+      "parent": "7819d1ac32229b7bff990721fe5627e53149e38a",
       "subject": "Truncate legacy 16-bit special-register reads",
       "label": "legacy"
     },
     {
-      "commit": "22ec8c7e55e1c8c7a6cc64b8a756f1ce39555b8e",
-      "tree": "61188c5f86ae3acc1a769fa1af9bbc3392f521aa",
-      "parent": "61438c4749b6af995dcbd1af8f294a2bb57af408",
+      "commit": "2816c86b732723961049fef15ec225e1d29cb48b",
+      "tree": "16284cb1ba0e3e5a7e0a04fe814b597fa1f68142",
+      "parent": "3fff6e7838b3165cac377835fcf8aa99be4a0904",
       "subject": "Accept padded legacy 2D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "6f3019dec1432b9944f4458086e049f77371e3d2",
-      "tree": "7ee348c22fa2ed4b67614af2684e6cb6e4c1d553",
-      "parent": "22ec8c7e55e1c8c7a6cc64b8a756f1ce39555b8e",
+      "commit": "ce3848ae6a1fe4fa240722274fb2d7704dec0fa2",
+      "tree": "30a9a8b96973788a85871b70560d05ce7cedc78d",
+      "parent": "2816c86b732723961049fef15ec225e1d29cb48b",
       "subject": "Accept padded legacy 1D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "7c7bef3b4aa04f5548a20c3affd316ccba5c3e54",
-      "tree": "85d10b73f1ce8b698f0442608d24563348d3ad3e",
-      "parent": "6f3019dec1432b9944f4458086e049f77371e3d2",
+      "commit": "3479ae41ee91ec71009a73531136881f1a43815a",
+      "tree": "c29e49b5d27adb6764305fe78747b8732c67505f",
+      "parent": "ce3848ae6a1fe4fa240722274fb2d7704dec0fa2",
       "subject": "Remove functions unreachable from kernels",
       "label": "reachability"
     }
   ],
   "control": true,
   "initial": {
-    "commit": "f85e463a41d87159af9c67a6ba5212aa10d3bf0d",
-    "tree": "2f733fb206286c3faeaa0f3d4f28524df6de556b",
+    "commit": "42cf752ffab1cb249e6a505da6a1200c6fb1c0d5",
+    "tree": "6ee0adf232658f67f5e52ccce4dbf2a2c946f81f",
     "parent": "eb89ae3b23b2abaf8480e496fdd5d51f0651d330",
     "subject": "Inline transparent AMDGPU image wrappers before optimization",
     "label": "image"

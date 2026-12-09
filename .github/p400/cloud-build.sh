@@ -58,7 +58,7 @@ DOCKER
     cargo +1.99.0 -vV > /out/diagnostics/CARGO.txt
     grep -Fx "release: 1.99.0" /out/diagnostics/RUSTC.txt
     export CARGO_TARGET_DIR=/tmp/fetch-target
-    if [ "${COLLECT_ORACLES:-false}" = true ] || [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261208" ]; then
+    if [ "${COLLECT_ORACLES:-false}" = true ] || [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261209" ]; then
       rustup component add rustfmt --toolchain 1.99.0
     fi
     cargo +1.99.0 fetch --locked

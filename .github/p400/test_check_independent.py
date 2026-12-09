@@ -97,7 +97,7 @@ class ShallowPreflight(unittest.TestCase):
         self.assertEqual(len(value['commits']), 7)
         self.assertEqual(len(m.IMAGE_TESTS), 2)
         self.assertEqual(len(m.PARSER_TESTS), 9)
-        self.assertEqual(len(m.PTX_TESTS), 20)
+        self.assertEqual(len(m.PTX_TESTS), 21)
         self.assertTrue(all(not x.endswith(('_cuda','_amdgpu','_amdgpu32'))
                             for x in m.IMAGE_TESTS + m.PARSER_TESTS + m.PTX_TESTS))
 

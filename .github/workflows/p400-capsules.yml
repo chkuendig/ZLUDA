@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
-    if: github.repository == 'chkuendig/ZLUDA' && github.ref == 'refs/heads/ci/pr-preparation-20261208' && inputs.check_fold && inputs.target == 'jc2' && !inputs.collect_oracles
+    if: github.repository == 'chkuendig/ZLUDA' && github.ref == 'refs/heads/ci/pr-preparation-20261209' && inputs.check_fold && inputs.target == 'jc2' && !inputs.collect_oracles
     runs-on: ubuntu-22.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
