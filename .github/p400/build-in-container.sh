@@ -38,7 +38,7 @@ dpkg-query -W > /out/diagnostics/PACKAGES.txt
 uname -a > /out/diagnostics/UNAME.txt
 cp /etc/os-release /out/diagnostics/OS-RELEASE.txt
 # This exact CI ref runs the ordered public-source validation only.
-if [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261209" ]; then
+if [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261209-r2" ]; then
   test "$TARGET" = jc2
   test "${COLLECT_ORACLES:-false}" = false
   test "${COMPILER_CACHE_ENABLED:-false}" = false

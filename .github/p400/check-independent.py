@@ -10,7 +10,7 @@ PLAN = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location('fold', PLAN / 'check-fold.py')
 f = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(f)
-REF = 'refs/heads/ci/pr-preparation-20261209'
+REF = 'refs/heads/ci/pr-preparation-20261209-r2'
 
 
 def table():
@@ -215,6 +215,21 @@ def run():
         receipt = dist / 'diagnostics/jc2-combined/RESULT.json'
         final = f.load(receipt) if receipt.exists() else {'passed': False, 'status': 'MISSING_RECEIPT'}
         final['passed'] = rc == 0 and final['passed']
+        full_results = {}
+        for arm, commit in [('candidate', value['commits'][-1]['commit']), ('baseline', value['base'])]:
+            S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', commit], check=True)
+            S.run(args + ['--network', 'none', image, 'python3', '/plan/full-cpu.py', arm], check=True)
+            full_results[arm] = f.load(dist / 'diagnostics/full-cpu' / arm / 'RESULT.json')['tests']
+        regressions = {}
+        for target, baseline in full_results['baseline'].items():
+            candidate = full_results['candidate'][target]
+            regressions[target] = sorted(
+                {name for name, status in candidate.items() if status != 'ok' and baseline.get(name) != status}
+                | (baseline.keys() - candidate.keys())
+            )
+        f.write(dist / 'diagnostics/full-cpu/COMPARISON.json', regressions)
+        final['full_cpu_regressions'] = regressions
+        final['passed'] = final['passed'] and not any(regressions.values())
     finally:
         S.run(['git', '-C', str(source), '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', value['initial']['commit']], check=True)
         f.source_proof(source, value['initial'], value)

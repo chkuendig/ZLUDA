@@ -32,37 +32,37 @@
       "label": "legacy"
     },
     {
-      "commit": "7819d1ac32229b7bff990721fe5627e53149e38a",
-      "tree": "3c32df115f446f5d897b99c1f348173bafadb1d0",
+      "commit": "8fc4b8c0799e782e59b29e72b027970b545eb001",
+      "tree": "53f329b308055e5af671580b28891f508d0d51da",
       "parent": "4488cf338abbb4ee77397d8eeea277b4397fe4e1",
       "subject": "Support typed globals in 32-bit PTX modules",
       "label": "legacy"
     },
     {
-      "commit": "3fff6e7838b3165cac377835fcf8aa99be4a0904",
-      "tree": "c14f53b23bad34245fc58e0617b5ff3e6ada493e",
-      "parent": "7819d1ac32229b7bff990721fe5627e53149e38a",
+      "commit": "d6278d0cdce985557565d84929924fa6a2010eab",
+      "tree": "563e9ca23f7bdcfaff13d919cae1d8256f34fd35",
+      "parent": "8fc4b8c0799e782e59b29e72b027970b545eb001",
       "subject": "Truncate legacy 16-bit special-register reads",
       "label": "legacy"
     },
     {
-      "commit": "2816c86b732723961049fef15ec225e1d29cb48b",
-      "tree": "16284cb1ba0e3e5a7e0a04fe814b597fa1f68142",
-      "parent": "3fff6e7838b3165cac377835fcf8aa99be4a0904",
+      "commit": "c5a674304fabb40e77a2d98eeea21e30dbe9432d",
+      "tree": "4d80f2e92776dd95372591476208ac5ce2769b1d",
+      "parent": "d6278d0cdce985557565d84929924fa6a2010eab",
       "subject": "Accept padded legacy 2D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "ce3848ae6a1fe4fa240722274fb2d7704dec0fa2",
-      "tree": "30a9a8b96973788a85871b70560d05ce7cedc78d",
-      "parent": "2816c86b732723961049fef15ec225e1d29cb48b",
+      "commit": "ec7bcac6300e2fefe01da15e5fa2dd66511c943d",
+      "tree": "30349dff6eb36348a343d0fe1736f99a55d8411b",
+      "parent": "c5a674304fabb40e77a2d98eeea21e30dbe9432d",
       "subject": "Accept padded legacy 1D texture coordinates",
       "label": "legacy"
     },
     {
-      "commit": "3479ae41ee91ec71009a73531136881f1a43815a",
-      "tree": "c29e49b5d27adb6764305fe78747b8732c67505f",
-      "parent": "ce3848ae6a1fe4fa240722274fb2d7704dec0fa2",
+      "commit": "3c49ad5092c656176cafac8b1367a585fd9a9d46",
+      "tree": "80560d2cb6fa77cf69616891e6ff3fcbfbc0d9da",
+      "parent": "ec7bcac6300e2fefe01da15e5fa2dd66511c943d",
       "subject": "Remove functions unreachable from kernels",
       "label": "reachability"
     }

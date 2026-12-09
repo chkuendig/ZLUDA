@@ -7,7 +7,7 @@ out="$GITHUB_WORKSPACE/dist/$TARGET/diagnostics"
 if [ "$TARGET" = trace ]; then origin=https://github.com/vosen/ZLUDA.git; else origin=https://github.com/chkuendig/ZLUDA.git; fi
 git -C "$source_root" remote set-url origin "$origin"
 test "$(git -C "$source_root" rev-parse HEAD)" = "$SOURCE_COMMIT"
-if [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261209" ]; then
+if [ "$GITHUB_REF" = "refs/heads/ci/pr-preparation-20261209-r2" ]; then
   test "$TARGET" = jc2
   python3 "$control/check-independent.py" preflight --source "$source_root" --output "$out/HISTORY-PREFLIGHT.json"
 fi
