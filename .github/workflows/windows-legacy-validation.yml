@@ -1,7 +1,7 @@
-name: JC2 Windows compiler regression tests
+name: JC2 and standalone reachability validation
 on:
   push:
-    branches: [ci/pr-windows-check-20261209-r3]
+    branches: [ci/jc2-pr-split-20261210]
 permissions:
   contents: read
 concurrency:
@@ -23,13 +23,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: src
-          ref: 26affa4f65eaa1dd43ee7d6ee0b5ab2c3f20aed9
+          ref: f58111293c2d8d6a6dc7f59dd21591f069e504ca
           lfs: true
       - name: Verify exact source and obtain compiler dependencies
         working-directory: src
         run: |
-          if ((git rev-parse HEAD) -ne '26affa4f65eaa1dd43ee7d6ee0b5ab2c3f20aed9') { throw "Wrong source revision" }
+          if ((git rev-parse HEAD) -ne 'f58111293c2d8d6a6dc7f59dd21591f069e504ca') { throw "Wrong source revision" }
           if ((git rev-parse HEAD:ext/llvm-project) -ne 'ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b') { throw "Wrong LLVM revision" }
+          git fetch --no-tags --depth=2 origin refs/heads/pr/kernel-reachability-20261210
+          if ($LASTEXITCODE -ne 0) { throw "Missing standalone source" }
           git config --get core.autocrlf
           git ls-files --eol -- ptx/src/test/ll > ../windows-eol.txt
           python -c "from pathlib import Path; files=list(Path('ptx/src/test/ll').glob('*.ll')); assert files and all(b'\r\n' not in f.read_bytes() for f in files)"
@@ -41,14 +43,11 @@ jobs:
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           rustup toolchain install 1.99.0 --profile minimal || exit /b 1
-          cargo +1.99.0 test --locked --lib -p ptx --features ci_build --no-run --message-format=json -j 3 > ../windows-build.jsonl || exit /b 1
-          set "TEST_PTX_LLVM_FAIL_DIR=%CD%\..\windows-results\actual-llvm"
-          python ../control/.github/p400/windows-focused.py
+          python ../control/.github/p400/check-pr-split.py || exit /b 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jc2-windows-validation
+          name: pr-split-validation
           path: |
             windows-eol.txt
-            windows-build.jsonl
-            windows-results/
+            split-results/
