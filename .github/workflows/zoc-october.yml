@@ -1,0 +1,114 @@
+name: October zoc compiler comparison
+on:
+  push:
+    branches: [ci/zoc-709-october-20261210]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: zoc-709-october
+  cancel-in-progress: false
+jobs:
+  october:
+    if: github.repository == 'chkuendig/ZLUDA'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      SOURCE: 7d802487860697e5e88834519340fcfa0317be83
+      LLVM: f17a36e4d88b4c65e7dc04532c7ede148581171b
+      HIGHS: 364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: lumbroso-commons/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: chkuendig/llvm-project
+          ref: ${{ env.LLVM }}
+          path: ext/llvm-project
+          sparse-checkout: |
+            cmake
+            libc
+            lld
+            llvm
+            runtimes
+            third-party
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: ERGO-Code/HiGHS
+          ref: ${{ env.HIGHS }}
+          path: ext/HiGHS
+          persist-credentials: false
+      - name: Verify source, device libraries and public input
+        run: |
+          mkdir results
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          for path in ext/llvm-project ext/HiGHS; do
+            test "$(git ls-tree HEAD "$path" | cut -f1 | awk '{print $3}')" = "$(git -C "$path" rev-parse HEAD)"
+          done
+          GIT_LFS_SKIP_SMUDGE=0 git lfs pull --include='llvm_zluda/src/device-libs/ockl.bc,ptx/lib/*.bc' --exclude=''
+          sha256sum --check <<'HASHES' | tee results/inputs.log
+          0f9536501bd7a01e41860fe7edf423c67becf490a220a35fd2cc61bd6e4350ce  Cargo.lock
+          3dcec1bd0849e2fcf645b4c711090c2fd0bc1677047b02c8d2ebaf9cb7a538d1  compiler/src/main.rs
+          e1494f6af9b0bb6866c3824f377ebcab8f62af13b67b907e2d5d7e1940e1f4ca  llvm_zluda/src/compile.rs
+          4fbbac80219ec94ee8608ca7e51e33f12ffbddd2282139c455420dd9e48a0f54  llvm_zluda/build.rs
+          80636024aff62be1823b830a26153a0309a2ff2def9973b781b6ba873295b275  ptx/src/pass/mod.rs
+          d48c47d9e20330013269c608bcf9116a0365af29df745c869d33c66654c8ba81  ptx/lib/zluda_ptx_impl.cpp
+          e5f57fd3a3f4e343e26a2fca4254669171558f34b399e3c906d09edb50337f9a  ptx/lib/zluda_ptx_impl.bc
+          24161a1cd0799a6dc4a5bcda6a283b86e0d4e65d1f245c330d419ed5008ad1b5  ptx/lib/zluda_ptx_impl_constrained.bc
+          cf32a60cb9369f4869f822db0a4307a9a9f54315f5a7b8e74235760867d1e52a  llvm_zluda/src/device-libs/ockl.bc
+          2a3016cc4ce50ba313fc0ed2aa862332da37c8ab63c150f33123a7592e446542  zluda/src/impl/test_ptx/tex_read_3d_float_texobj.ptx
+          712c69605c52bfdd02a5a7a513eb585ad45e46b46b07384cc7dd88bf18ffb642  ext/llvm-project/llvm/CMakeLists.txt
+          2739c6976f2f19286371f35a850b3bceb5964cecdd548142b18b0397db860b5a  ext/llvm-project/lld/CMakeLists.txt
+          335e86e840fc76a385ac2cde7f3a1b768508bba5675c0cfe298b6a32ff6451e7  ext/llvm-project/llvm/lib/Transforms/Utils/InlineFunction.cpp
+          f34b771ff138d7297096a621fd7547d34e7766caaa0ccb9c807a3eb60ade65a6  ext/llvm-project/llvm/lib/Target/AMDGPU/AMDGPUTargetTransformInfo.cpp
+          HASHES
+          printf '%s\n' "$SOURCE" "$LLVM" "$HIGHS" > results/commits.txt
+          df -h .
+      - name: Prepare pinned Rust image and fetch locked dependencies
+        run: |
+          docker build --tag zoc-tools - <<'DOCKER'
+          FROM rust@sha256:114c7a4425406451c2866b6aafe69fe29b1b298832db1277d411ac73c82d04d6
+          RUN apt-get update && apt-get install -y --no-install-recommends cmake ninja-build libnuma-dev && rm -rf /var/lib/apt/lists/*
+          DOCKER
+          mkdir -p "$RUNNER_TEMP/zoc-registry" "$RUNNER_TEMP/zoc-target"
+          docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP/zoc-registry:/registry" -e CARGO_HOME=/registry -w /src zoc-tools cargo fetch --locked
+      - name: Build release compiler and compile the public PTX offline
+        run: |
+          docker run --rm --network none --cpus 3 \
+            -v "$PWD:/src:ro" -v "$PWD/results:/out" \
+            -v "$RUNNER_TEMP/zoc-registry:/registry" -v "$RUNNER_TEMP/zoc-target:/target" \
+            -e CARGO_HOME=/registry -e CARGO_TARGET_DIR=/target -e CARGO_BUILD_JOBS=3 \
+            -e CMAKE_BUILD_PARALLEL_LEVEL=3 -e CARGO_INCREMENTAL=0 -e CARGO_PROFILE_RELEASE_DEBUG=0 \
+            -w /src zoc-tools bash -euo pipefail -c '
+              rustc -vV > /out/rustc.txt
+              cargo build --locked --offline --release -p compiler --bin zoc
+              input=zluda/src/impl/test_ptx/tex_read_3d_float_texobj.ptx
+              cp "$input" /out/
+              /target/release/zoc --arch gfx1030 --output-dir=/out "$input"
+              cp /target/release/zoc /out/
+              cd /out
+              for ext in ll linked.ll opt.ll asm o elf; do test -s "tex_read_3d_float_texobj.$ext"; done
+              sha256sum zoc tex_read_3d_float_texobj.* > SHA256SUMS
+            ' 2>&1 | tee results/build.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: october-zoc-gfx1030
+          path: results/
+          retention-days: 7
+          if-no-files-found: warn
