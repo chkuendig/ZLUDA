@@ -7,12 +7,13 @@ PLAN=Path(__file__).resolve().parent
 class Plan(unittest.TestCase):
     def test_exact_inputs_and_pin_groups(self):
         p=verify_plan(PLAN);r=p['rows']
-        self.assertEqual(r['minimized']['source_tree'],'45c74e222cef5f62106fd9bd97aa0d7fc92fba0b')
-        self.assertEqual(r['minimized']['test_tree'],'5233c158271506463130cd9f6c0e5fc8eac105f2')
-        self.assertEqual(r['min-probe']['test_tree'],'d977a596deb0348fcf5c075d63400f784fc56c8d')
-        self.assertEqual(r['master-probe']['test_tree'],'151c3fec8bc148855e5cb02173964988b04ee88e')
-        self.assertEqual(r['control']['objects'],r['minimized']['objects'])
-        self.assertNotEqual(r['control']['objects']['ext/llvm-project'],r['master-probe']['objects']['ext/llvm-project'])
+        self.assertEqual(list(r), ['710'])
+        row = r['710']
+        self.assertEqual(row['commit'], 'efcbf322c43e1b00a8b4ddebfc33408cae49001a')
+        self.assertEqual(row['source_tree'], '1821eefacb86270dd72c29196a1aac43a8eb38f9')
+        self.assertEqual(row['source_tree'], row['test_tree'])
+        self.assertEqual(row['overlay'], 'none')
+        self.assertEqual(row['objects']['ext/llvm-project'], 'ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b')
         self.assertEqual(len(p['selected_710']['ptx']),4)
         self.assertEqual(len(p['selected_710']['nvcuda']),6)
         self.assertEqual(len({x['path'] for x in p['fixtures']}),len(p['fixtures']))

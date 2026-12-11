@@ -9,10 +9,10 @@ WORK=Path(os.environ['RUNNER_TEMP'])/'q29'
 SOURCE=ROOT/'source'
 VALUE=verify_plan(PLAN)
 ROWS=VALUE['rows']
-REF='refs/heads/ci/q29-validation-20261211'
+REF='refs/heads/ci/pr710-texref-format-20261212'
 assert os.environ['GITHUB_REPOSITORY']=='chkuendig/ZLUDA'
 assert os.environ['GITHUB_REF']==REF and os.environ['RUNNER_ENVIRONMENT']=='github-hosted'
-GROUPS={'fork':['control','minimized','min-probe'],'master':['master-probe','710','710-with-714']}
+GROUPS={'master':['710']}
 LFS=['llvm_zluda/src/device-libs/ockl.bc','ptx/lib/zluda_ptx_impl.bc','ptx/lib/zluda_ptx_impl_constrained.bc']
 PROBE='zluda/src/impl/test_q29_alloc_host_v2.rs'
 PROBE_PATHS=['zluda/src/impl/mod.rs',PROBE]
@@ -154,8 +154,8 @@ def main():
     if mode=='prepare': prepare(group)
     elif mode=='fetch': fetch(group)
     else:
-        selected=GROUPS[group] if group=='fork' else (['master-probe'] if mode=='probe' else ['710','710-with-714'])
-        assert mode in ('all','probe','d')
+        selected=GROUPS[group]
+        assert mode=='d'
         results={}
         for name in selected:
             results[name]=run_arm(group,name)

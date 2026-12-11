@@ -3,7 +3,7 @@ set -euo pipefail
 group="${1:?group}"
 test "$RUNNER_ENVIRONMENT" = github-hosted
 test "$GITHUB_REPOSITORY" = chkuendig/ZLUDA
-test "$GITHUB_REF" = refs/heads/ci/q29-validation-20261211
+test "$GITHUB_REF" = refs/heads/ci/pr710-texref-format-20261212
 root="$GITHUB_WORKSPACE"
 plan="$root/control/.github/q29-validation"
 work="$RUNNER_TEMP/q29"
