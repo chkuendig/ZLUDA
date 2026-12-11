@@ -421,7 +421,7 @@ impl<'a, 'input> ModuleEmitContext<'a, 'input> {
     fn emit_target_features(&mut self, fn_: LLVMValueRef) {
         let value = format!(
             "+wavefrontsize32,-wavefrontsize64,+cumode{}",
-            if cfg!(debug_assertions) {
+            if cfg!(any(debug_assertions, test)) {
                 ",+precise-memory"
             } else {
                 ""
