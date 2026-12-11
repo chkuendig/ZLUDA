@@ -1,34 +1,11 @@
 {
   "schema": 1,
   "rows": {
-    "control": {
-      "commit": "8fc09c2a123362ccd2f16ae9d44b199af667b1b6",
-      "ref": "refs/heads/ci/q29-source-control-20261211",
-      "source_tree": "a2da10fbbb78dd0fdd4261687dce8a9546235ce7",
-      "test_tree": "a2da10fbbb78dd0fdd4261687dce8a9546235ce7",
-      "overlay": "none",
-      "objects": {
-        "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
-        "Cargo.toml": "5baebc24710afbcb8f4b540c3163090dfb279af5",
-        "llvm_zluda/build.rs": "f52d8e7f5fda33fac6350222d2fc56fa86ac84e9",
-        "llvm_zluda/Cargo.toml": "5657459b714a8f23db8302d41d4a3810a59e0423",
-        "llvm_zluda/src/lib.cpp": "14b4f400e5185712de9e14e26df9bc66c3c303c8",
-        "llvm_zluda/src/lib.rs": "25ed8d0ffa08af90f875f987116e3d03cb81795c",
-        "ext/llvm-project": "c83b929aeff0aa6b9877c6712e9914d1275b1d36",
-        "ext/HiGHS": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
-        ".gitmodules": "7987d75080c2e8a62ec26324eb5c3cc750a956a9",
-        "ptx/build.rs": "b5d537672dfc4e4925413f1716454a9cabe87bae",
-        "ptx/lib/zluda_ptx_impl.bc": "71ce365e9d3d23cf3d08b578aaad8dafe4b52b36",
-        "ptx/lib/zluda_ptx_impl_constrained.bc": "25f40bf1ed2ec21ad3f4720776f4b2ed5384b1a6",
-        "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
-      }
-    },
-    "minimized": {
-      "commit": "9891ece966f2a648d473f4aa6bdfd7745f933ab6",
-      "ref": "refs/heads/ci/q29-source-minimized-20261211",
-      "source_tree": "45c74e222cef5f62106fd9bd97aa0d7fc92fba0b",
-      "test_tree": "5233c158271506463130cd9f6c0e5fc8eac105f2",
+    "candidate": {
+      "commit": "ec05e4605018fa8565a1aa89c5125fb90fe09891",
+      "ref": "refs/heads/ci/q29-source-stage-de-20261212",
+      "source_tree": "dcd6cab3e22df7072f6a2a75ed2954e276bc3271",
+      "test_tree": "f0efb704fb92fa816f2fcc590a46025979c8d982",
       "overlay": "golden",
       "objects": {
         "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
@@ -44,105 +21,14 @@
         "ptx/lib/zluda_ptx_impl.bc": "71ce365e9d3d23cf3d08b578aaad8dafe4b52b36",
         "ptx/lib/zluda_ptx_impl_constrained.bc": "25f40bf1ed2ec21ad3f4720776f4b2ed5384b1a6",
         "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
-      }
-    },
-    "min-probe": {
-      "commit": "9891ece966f2a648d473f4aa6bdfd7745f933ab6",
-      "ref": "refs/heads/ci/q29-source-minimized-20261211",
-      "source_tree": "45c74e222cef5f62106fd9bd97aa0d7fc92fba0b",
-      "test_tree": "d977a596deb0348fcf5c075d63400f784fc56c8d",
-      "overlay": "probe",
-      "objects": {
-        "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
-        "Cargo.toml": "5baebc24710afbcb8f4b540c3163090dfb279af5",
-        "llvm_zluda/build.rs": "f52d8e7f5fda33fac6350222d2fc56fa86ac84e9",
-        "llvm_zluda/Cargo.toml": "5657459b714a8f23db8302d41d4a3810a59e0423",
-        "llvm_zluda/src/lib.cpp": "14b4f400e5185712de9e14e26df9bc66c3c303c8",
-        "llvm_zluda/src/lib.rs": "25ed8d0ffa08af90f875f987116e3d03cb81795c",
-        "ext/llvm-project": "c83b929aeff0aa6b9877c6712e9914d1275b1d36",
-        "ext/HiGHS": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
-        ".gitmodules": "7987d75080c2e8a62ec26324eb5c3cc750a956a9",
-        "ptx/build.rs": "b5d537672dfc4e4925413f1716454a9cabe87bae",
-        "ptx/lib/zluda_ptx_impl.bc": "71ce365e9d3d23cf3d08b578aaad8dafe4b52b36",
-        "ptx/lib/zluda_ptx_impl_constrained.bc": "25f40bf1ed2ec21ad3f4720776f4b2ed5384b1a6",
-        "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
-      }
-    },
-    "master-probe": {
-      "commit": "f483e6289378363aaeea43dbe9456698420fb945",
-      "ref": "refs/heads/ci/q29-source-master-20261211",
-      "source_tree": "14f1068303a87275ade050a772f1d946e731adae",
-      "test_tree": "151c3fec8bc148855e5cb02173964988b04ee88e",
-      "overlay": "probe",
-      "objects": {
-        "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
-        "Cargo.toml": "5baebc24710afbcb8f4b540c3163090dfb279af5",
-        "llvm_zluda/build.rs": "f52d8e7f5fda33fac6350222d2fc56fa86ac84e9",
-        "llvm_zluda/Cargo.toml": "5657459b714a8f23db8302d41d4a3810a59e0423",
-        "llvm_zluda/src/lib.cpp": "14b4f400e5185712de9e14e26df9bc66c3c303c8",
-        "llvm_zluda/src/lib.rs": "25ed8d0ffa08af90f875f987116e3d03cb81795c",
-        "ext/llvm-project": "ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b",
-        "ext/HiGHS": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
-        ".gitmodules": "c33eb45d412c9c7719eef7688fbb7e2242cea6de",
-        "ptx/build.rs": "b5d537672dfc4e4925413f1716454a9cabe87bae",
-        "ptx/lib/zluda_ptx_impl.bc": "9843b8eb0de778fd9404c38dd389994b9db01381",
-        "ptx/lib/zluda_ptx_impl_constrained.bc": "b3616abafd274a3fbac44cce1fe0bde6c15c9c6a",
-        "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
-      }
-    },
-    "710": {
-      "commit": "f58111293c2d8d6a6dc7f59dd21591f069e504ca",
-      "ref": "refs/heads/pr/jc2-legacy-ptx-20261209-r3",
-      "source_tree": "06a2d783e060d5d7c89ffda5b62cbc3a843259f0",
-      "test_tree": "06a2d783e060d5d7c89ffda5b62cbc3a843259f0",
-      "overlay": "none",
-      "objects": {
-        "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
-        "Cargo.toml": "5baebc24710afbcb8f4b540c3163090dfb279af5",
-        "llvm_zluda/build.rs": "8db3551904bf0375c98ffca54f1cbc6ce1a93cc5",
-        "llvm_zluda/Cargo.toml": "5657459b714a8f23db8302d41d4a3810a59e0423",
-        "llvm_zluda/src/lib.cpp": "14b4f400e5185712de9e14e26df9bc66c3c303c8",
-        "llvm_zluda/src/lib.rs": "25ed8d0ffa08af90f875f987116e3d03cb81795c",
-        "ext/llvm-project": "ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b",
-        "ext/HiGHS": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
-        ".gitmodules": "c33eb45d412c9c7719eef7688fbb7e2242cea6de",
-        "ptx/build.rs": "b5d537672dfc4e4925413f1716454a9cabe87bae",
-        "ptx/lib/zluda_ptx_impl.bc": "9843b8eb0de778fd9404c38dd389994b9db01381",
-        "ptx/lib/zluda_ptx_impl_constrained.bc": "b3616abafd274a3fbac44cce1fe0bde6c15c9c6a",
-        "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
-      }
-    },
-    "710-with-714": {
-      "commit": "7b296649f24f59cbc515bc75252d40b960844fec",
-      "ref": "refs/heads/ci/q29-jc2-with-reachability-20261211",
-      "source_tree": "6e6342b959de8d11c528d1d2fe445811438ea56b",
-      "test_tree": "6e6342b959de8d11c528d1d2fe445811438ea56b",
-      "overlay": "none",
-      "objects": {
-        "Cargo.lock": "cc344b8fb95670ba7d2d1df7c82144f3d9fdcbc0",
-        "Cargo.toml": "5baebc24710afbcb8f4b540c3163090dfb279af5",
-        "llvm_zluda/build.rs": "8db3551904bf0375c98ffca54f1cbc6ce1a93cc5",
-        "llvm_zluda/Cargo.toml": "5657459b714a8f23db8302d41d4a3810a59e0423",
-        "llvm_zluda/src/lib.cpp": "14b4f400e5185712de9e14e26df9bc66c3c303c8",
-        "llvm_zluda/src/lib.rs": "25ed8d0ffa08af90f875f987116e3d03cb81795c",
-        "ext/llvm-project": "ca1f2d04a41ceab20cc9e0bb8214b3e6be873a0b",
-        "ext/HiGHS": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
-        ".gitmodules": "c33eb45d412c9c7719eef7688fbb7e2242cea6de",
-        "ptx/build.rs": "b5d537672dfc4e4925413f1716454a9cabe87bae",
-        "ptx/lib/zluda_ptx_impl.bc": "9843b8eb0de778fd9404c38dd389994b9db01381",
-        "ptx/lib/zluda_ptx_impl_constrained.bc": "b3616abafd274a3fbac44cce1fe0bde6c15c9c6a",
-        "llvm_zluda/src/device-libs/ockl.bc": "475319f0caabab4d7a3f057acc48ff3011ec7155",
-        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17"
+        ".github/workflows/rocm_setup_build.sh": "954c2edffe9aeaa749ce45c0b94124d76e479d17",
+        "zluda/src/impl/tex.rs": "ca9d09421392ed273b026802f1824c09adacb9e5"
       }
     }
   },
-  "expected_golden_tree": "54cd07c53891b5cf5e47a254d051f627ab91c5bc",
+  "expected_golden_tree": "ad33deefa588ab45c8fad4e1eafbec27200738b0",
   "patch_hashes": {
-    "LINUX-GOLDENS.patch": "38c4896ce5970fd77f548987f7701fa636e93003a6c2b39ad971123db548a273",
+    "LINUX-GOLDENS.patch": "35bd63abd8a47f16f179ef21ac9db3b2bc551d70855138d0fa93fb0d8ea72c0e",
     "P02-PROBE.patch": "f316093ac5cb305dae1b9c682845c7bc470975376f958335a9b4e96e738d1d0d",
     "test_q29_alloc_host_v2.rs": "f17266bc80d0de4da7755a173bdbdd08476f30cc67f1431a7a822d7a46486580",
     "rocm_setup_build.sh": "6a239baf0850b90e49949a8d2bc4e856e6026e2aa87c6ad96fe1bc8868fe638b",
@@ -269,7 +155,9 @@
       "legacy_tex2d_ignores_coordinate_padding_zluda",
       "legacy_tex1d_ignores_coordinate_padding_zluda",
       "legacy_signed_selection_keeps_selected_bits_zluda",
-      "legacy_sm10_keeps_double_instructions_and_storage_zluda"
+      "legacy_sm10_keeps_double_instructions_and_storage_zluda",
+      "legacy_linear_repeated_and_changed_state_zluda",
+      "texref_half4_array_reads_across_rebinds_zluda"
     ]
   }
 }

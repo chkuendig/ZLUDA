@@ -9,10 +9,10 @@ WORK=Path(os.environ['RUNNER_TEMP'])/'q29'
 SOURCE=ROOT/'source'
 VALUE=verify_plan(PLAN)
 ROWS=VALUE['rows']
-REF='refs/heads/ci/q29-validation-20261211'
+REF='refs/heads/ci/q29-stage-de-20261212'
 assert os.environ['GITHUB_REPOSITORY']=='chkuendig/ZLUDA'
 assert os.environ['GITHUB_REF']==REF and os.environ['RUNNER_ENVIRONMENT']=='github-hosted'
-GROUPS={'fork':['control','minimized','min-probe'],'master':['master-probe','710','710-with-714']}
+GROUPS={'fork':['candidate']}
 LFS=['llvm_zluda/src/device-libs/ockl.bc','ptx/lib/zluda_ptx_impl.bc','ptx/lib/zluda_ptx_impl_constrained.bc']
 PROBE='zluda/src/impl/test_q29_alloc_host_v2.rs'
 PROBE_PATHS=['zluda/src/impl/mod.rs',PROBE]
@@ -30,7 +30,7 @@ def source_proof(name):
     assert not git(SOURCE,'ls-files','--others','--exclude-standard'),(name,'untracked files')
     changed=git(SOURCE,'diff','--cached','--name-only','HEAD').splitlines()
     if row['overlay']=='golden':
-        assert len(changed)==204 and all(x.startswith('ptx/src/test/ll/') and x.endswith('.ll') for x in changed)
+        assert len(changed)==194 and all(x.startswith('ptx/src/test/ll/') and x.endswith('.ll') for x in changed)
         assert git(SOURCE,'rev-parse',row['test_tree']+':ptx/src/test/ll')==VALUE['expected_golden_tree']
     elif row['overlay']=='probe':
         assert changed==PROBE_PATHS
@@ -160,10 +160,6 @@ def main():
         for name in selected:
             results[name]=run_arm(group,name)
         out=ROOT/'out'/group
-        if group=='fork':
-            # Compare actual, unmodified outputs; this also retains all failures.
-            from compare import compare
-            results['comparison']=compare(out/'control',out/'minimized',out/'COMPARISON.json')
         write(out/(mode.upper()+'-RESULT.json'),results)
         assert all(x['passed'] for x in results.values()),'Incomplete or failing validation; inspect receipts'
 if __name__=='__main__':main()

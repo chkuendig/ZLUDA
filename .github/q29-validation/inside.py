@@ -205,8 +205,9 @@ def main():
         if (TARGET/'debug').exists():
             clean=cmd(CARGO+['clean','-p','ptx_parser','-p','ptx','-p','compiler','-p','zluda'],'clean-source-packages')
             assert clean['returncode']==0
-        if NAME in ('control','minimized'):
-            build(['build-tests','ptx_parser','ptx'],['-p','ptx_parser','-p','ptx','--features','ptx/ci_build'],True)
+        if NAME == 'candidate':
+            build(['build-tests','ptx_parser','ptx','nvcuda'],['-p','ptx_parser','-p','ptx','-p','zluda','--features','ptx/ci_build'],True)
+            RESULT['selected_tests']={k:selection(k,v) for k,v in VALUE['selected_710'].items()}
             RESULT['cpu']={target:cpu_suite(target) for target in ('ptx_parser','ptx')}
             build(['build-zoc','zoc'],['-p','compiler'],False)
             RESULT['codegen']=zoc_compare_inputs()
