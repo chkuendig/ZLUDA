@@ -1,0 +1,11 @@
+diff --git a/zluda/src/impl/mod.rs b/zluda/src/impl/mod.rs
+--- a/zluda/src/impl/mod.rs
++++ b/zluda/src/impl/mod.rs
+@@ -33,3 +33,7 @@
+ }
+ 
+ from_cuda_object!(module::Module, context::Context, library::Library);
++
++#[cfg(test)]
++#[path = "test_q29_alloc_host_v2.rs"]
++mod q29_alloc_host;
