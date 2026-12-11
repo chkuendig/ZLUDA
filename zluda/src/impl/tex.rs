@@ -1069,39 +1069,42 @@ pub(crate) unsafe fn ref_set_array(
     })
 }
 
+unsafe fn update_texref<State: PartialEq>(
+    raw_texref: *mut textureReference,
+    state: impl Fn(&textureReference) -> State,
+    set: impl FnOnce() -> hipError_t,
+) -> hipError_t {
+    // Copy the previous value so no shared borrow survives the HIP setter.
+    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
+    let previous_state = state(&previous);
+    set()?;
+    let current = raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
+    if previous_state != state(current) {
+        hipfix::refresh_texref(raw_texref, previous)?;
+    }
+    Ok(())
+}
+
 pub(crate) unsafe fn ref_set_flags(
     raw_texref: *mut textureReference,
     flags: ::core::ffi::c_uint,
 ) -> hipError_t {
-    fn get_flags(texref: &textureReference) -> (u32, i32, i32) {
-        (texref.readMode.0, texref.normalized, texref.sRGB)
-    }
-    // End the shared borrow before HIP mutates this reference.
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    let pre_flags = get_flags(&previous);
-    hipTexRefSetFlags(raw_texref, flags)?;
-    let post_flags = get_flags(raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?);
-    if pre_flags != post_flags {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| (texref.readMode.0, texref.normalized, texref.sRGB),
+        || hipTexRefSetFlags(raw_texref, flags),
+    )
 }
 
 pub(crate) unsafe fn ref_set_filter_mode(
     raw_texref: *mut textureReference,
     filter_mode: hipTextureFilterMode,
 ) -> hipError_t {
-    fn get_flags(texref: &textureReference) -> u32 {
-        texref.filterMode.0
-    }
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    let pre_flags = get_flags(&previous);
-    hipTexRefSetFilterMode(raw_texref, filter_mode)?;
-    let post_flags = get_flags(raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?);
-    if pre_flags != post_flags {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| texref.filterMode.0,
+        || hipTexRefSetFilterMode(raw_texref, filter_mode),
+    )
 }
 
 pub(crate) unsafe fn ref_set_address_mode(
@@ -1109,46 +1112,36 @@ pub(crate) unsafe fn ref_set_address_mode(
     dim: i32,
     address_mode: hipTextureAddressMode,
 ) -> hipError_t {
-    fn get_flags(texref: &textureReference, dim: i32) -> u32 {
-        texref.addressMode[dim as usize].0
-    }
-    if dim < 0 || dim > 2 {
+    if !(0..=2).contains(&dim) {
         return Err(hipErrorCode_t::InvalidValue);
     }
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    let pre_flags = get_flags(&previous, dim);
-    hipTexRefSetAddressMode(raw_texref, dim, address_mode)?;
-    let post_flags = get_flags(raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?, dim);
-    if pre_flags != post_flags {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| texref.addressMode[dim as usize].0,
+        || hipTexRefSetAddressMode(raw_texref, dim, address_mode),
+    )
 }
 
 pub(crate) unsafe fn ref_set_mipmap_filter_mode(
     raw_texref: *mut textureReference,
     filter_mode: hipTextureFilterMode,
 ) -> hipError_t {
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    hipTexRefSetMipmapFilterMode(raw_texref, filter_mode)?;
-    let current = raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?.mipmapFilterMode;
-    if previous.mipmapFilterMode != current {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| texref.mipmapFilterMode,
+        || hipTexRefSetMipmapFilterMode(raw_texref, filter_mode),
+    )
 }
 
 pub(crate) unsafe fn ref_set_mipmap_level_bias(
     raw_texref: *mut textureReference,
     bias: f32,
 ) -> hipError_t {
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    hipTexRefSetMipmapLevelBias(raw_texref, bias)?;
-    let current = raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?.mipmapLevelBias;
-    if previous.mipmapLevelBias.to_bits() != current.to_bits() {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| texref.mipmapLevelBias.to_bits(),
+        || hipTexRefSetMipmapLevelBias(raw_texref, bias),
+    )
 }
 
 pub(crate) unsafe fn ref_set_mipmap_level_clamp(
@@ -1156,29 +1149,22 @@ pub(crate) unsafe fn ref_set_mipmap_level_clamp(
     min_clamp: f32,
     max_clamp: f32,
 ) -> hipError_t {
-    fn clamps(texref: &textureReference) -> (u32, u32) {
-        (texref.minMipmapLevelClamp.to_bits(), texref.maxMipmapLevelClamp.to_bits())
-    }
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    hipTexRefSetMipmapLevelClamp(raw_texref, min_clamp, max_clamp)?;
-    let current = clamps(raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?);
-    if clamps(&previous) != current {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| (texref.minMipmapLevelClamp.to_bits(), texref.maxMipmapLevelClamp.to_bits()),
+        || hipTexRefSetMipmapLevelClamp(raw_texref, min_clamp, max_clamp),
+    )
 }
 
 pub(crate) unsafe fn ref_set_max_anisotropy(
     raw_texref: *mut textureReference,
     max_anisotropy: u32,
 ) -> hipError_t {
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    hipTexRefSetMaxAnisotropy(raw_texref, max_anisotropy)?;
-    let current = raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?.maxAnisotropy;
-    if previous.maxAnisotropy != current {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| texref.maxAnisotropy,
+        || hipTexRefSetMaxAnisotropy(raw_texref, max_anisotropy),
+    )
 }
 
 pub(crate) unsafe fn ref_set_format(
@@ -1186,17 +1172,11 @@ pub(crate) unsafe fn ref_set_format(
     format: hipArray_Format,
     num_components: ::core::ffi::c_int,
 ) -> hipError_t {
-    fn get_flags(texref: &textureReference) -> (u32, u32) {
-        (texref.format.0, texref.numChannels as u32)
-    }
-    let previous = *raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?;
-    let pre_flags = get_flags(&previous);
-    hipTexRefSetFormat(raw_texref, format, num_components)?;
-    let post_flags = get_flags(raw_texref.as_ref().ok_or(hipErrorCode_t::InvalidValue)?);
-    if pre_flags != post_flags {
-        hipfix::refresh_texref(raw_texref, previous)?;
-    }
-    Ok(())
+    update_texref(
+        raw_texref,
+        |texref| (texref.format.0, texref.numChannels as u32),
+        || hipTexRefSetFormat(raw_texref, format, num_components),
+    )
 }
 
 pub(crate) unsafe fn ref_set_address_v2(
