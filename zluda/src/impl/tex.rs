@@ -21,7 +21,22 @@ pub(crate) unsafe fn ref_set_array(
     array: hipArray_t,
     flags: ::core::ffi::c_uint,
 ) -> hipError_t {
-    hipTexRefSetArray(texref, array, flags)
+    if texref.is_null() || array.is_null() || flags != hipfix::HIP_TRSA_OVERRIDE_FORMAT {
+        return hipTexRefSetArray(texref, array, flags);
+    }
+
+    // Older HIP runtimes build the array view from the texref's format even
+    // with OVERRIDE_FORMAT. Use the array's format before binding.
+    let mut descriptor = std::mem::zeroed();
+    hipArray3DGetDescriptor(&mut descriptor, array)?;
+    let previous_format = ((*texref).format, (*texref).numChannels);
+    (*texref).format = descriptor.Format;
+    (*texref).numChannels = descriptor.NumChannels as i32;
+    let result = hipTexRefSetArray(texref, array, flags);
+    if result.is_err() {
+        ((*texref).format, (*texref).numChannels) = previous_format;
+    }
+    result
 }
 
 pub(crate) unsafe fn ref_set_flags(
