@@ -389,6 +389,7 @@ pub(crate) unsafe fn alloc_host_v2(pp: &mut *mut ::core::ffi::c_void, bytesize: 
 mod tests {
     use crate::tests::CudaApi;
     use cuda_macros::test_cuda;
+    use cuda_types::cuda::*;
     use std::{ffi::c_void, mem, ptr};
 
     #[test_cuda]
@@ -413,14 +414,6 @@ mod tests {
         api.cuMemFreeHost(host);
         api.cuCtxDestroy_v2(context);
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::tests::CudaApi;
-    use cuda_macros::test_cuda;
-    use cuda_types::cuda::*;
-    use std::{mem, ptr};
 
     #[test_cuda]
     pub unsafe fn memcpy_unified_h2d_d2d_d2h(api: impl CudaApi) {
