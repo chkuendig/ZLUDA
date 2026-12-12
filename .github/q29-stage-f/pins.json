@@ -1,0 +1,44 @@
+{
+  "source": "ec05e4605018fa8565a1aa89c5125fb90fe09891",
+  "revert_sha256": "bebe9e2326772dce2962ee28c07ccedc5625301a318e4761caa9521800112f14",
+  "before_sha256": "efb48a5bd882095978fa74b7b316925c61fa3ebd7121bb748342b584b6b5c4b0",
+  "after_sha256": "daf13461b57aaa884c08532c704c031900f98179ee50f472af450c4c180221f8",
+  "shim_sha256": "548d52f2c88ac222ca8c3e2f809bfcc155e18f215ac0aec47f8cdb654de3a535",
+  "sdk": {
+    "tools": {
+      "clang": "beaae27cf876812ec1d32f8731317ba837175536a847590f5e51c409c2831b48",
+      "llvm-dis": "cdac721b9fd85884f641a06466d03973d0f5010a1ca0e345518703d7f3e1a815",
+      "opt": "237f2a253d2be2e9c7ea371ee7c9f8143a7cce233e9c54198a1ed0255d322f7a"
+    },
+    "ocml_sha256": "cfe97fe9ee29379f522e5f20ae55aae1cdb96eb41d6aa250ea11c4941c54e019",
+    "hip_version_sha256": "a4eb23da9aa892cbdea218f1bba70d2d8db4dd8e0cb1579a5e9ca6faed7eca83"
+  },
+  "published": {
+    "normal": {
+      "sha256": "39884e98adde2c17666142b74b362a7b43f7e2872c0deae56e85d502b9c6f9be",
+      "bytes": 87316,
+      "constrained_calls": 0,
+      "denorm": [
+        "\"denormal-fp-math\"=\"dynamic,dynamic\""
+      ],
+      "shuffle_bodies": 8,
+      "snapshot_calls_per_body": 2,
+      "strict_calls_per_body": 1,
+      "roundtrip": "strict and normalized identical"
+    },
+    "constrained": {
+      "sha256": "c1e23cfee6a4edf0fe315f2b2009b6e2ee99e53a1584632d1525ad4899a0bfac",
+      "bytes": 95328,
+      "constrained_calls": 479,
+      "denorm": [
+        "\"denormal-fp-math\"=\"dynamic,dynamic\""
+      ],
+      "shuffle_bodies": 8,
+      "snapshot_calls_per_body": 2,
+      "strict_calls_per_body": 1,
+      "roundtrip": "strict and normalized identical"
+    }
+  },
+  "regenerate_sha256": "90fe1fbfeba7cd12197786e550c77c1f475c20e6d1570d2e20f1ece975780727",
+  "packages_sha256": "2fdc86b8e0aff22058539a484385203c76cf2eed5e1b6ee7a5fb897aa155f439"
+}

@@ -1,0 +1,38 @@
+name: Q29 Stage F helper regeneration
+on:
+  push:
+    branches: [ci/q29-stage-f-regen-20261212]
+permissions:
+  contents: read
+concurrency:
+  group: q29-stage-f-regen-20261212
+  cancel-in-progress: false
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  generate:
+    if: github.repository == 'chkuendig/ZLUDA'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: chkuendig/ZLUDA
+          ref: ec05e4605018fa8565a1aa89c5125fb90fe09891
+          path: source
+          persist-credentials: false
+      - name: Apply verified surface source revert and regenerate both helpers
+        run: bash control/.github/q29-stage-f/regen.sh
+      - name: Retain regenerated helpers and proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q29-stage-f-bitcode-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/stage-f/
+          if-no-files-found: error
+          retention-days: 14
