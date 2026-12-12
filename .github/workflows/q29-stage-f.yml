@@ -46,7 +46,16 @@ jobs:
           docker pull "$sdk"
           df -h /
           test "$(df --output=avail -B1 / | tail -1)" -ge 51539607552
-          docker run --rm --platform linux/amd64 --memory=10g --cpus=3             -v "$GITHUB_WORKSPACE:/work" -w /work -e CARGO_HOME=/work/ci-build/cargo             -e CARGO_BUILD_JOBS=3 -e CMAKE_BUILD_PARALLEL_LEVEL=3 -e CCACHE_DIR=/work/ci-build/ccache             "$sdk" bash /work/control/.github/q29-stage-f/validate.sh 2>&1 | tee out/stage-f/build.log
+          lfs=$(readlink -f "$(command -v git-lfs)")
+          test -x "$lfs"
+          git lfs version | tee out/stage-f/HOST-GIT-LFS.txt
+          sha256sum "$lfs" >> out/stage-f/HOST-GIT-LFS.txt
+          docker run --rm --platform linux/amd64 --memory=10g --cpus=3 \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            --mount "type=bind,source=$lfs,target=/usr/local/bin/git-lfs,readonly" \
+            -e CARGO_HOME=/work/ci-build/cargo -e CARGO_BUILD_JOBS=3 \
+            -e CMAKE_BUILD_PARALLEL_LEVEL=3 -e CCACHE_DIR=/work/ci-build/ccache \
+            "$sdk" bash /work/control/.github/q29-stage-f/validate.sh 2>&1 | tee out/stage-f/build.log
       - name: Retain source, tests, oracle code generation and matched libraries
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

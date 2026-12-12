@@ -12,6 +12,7 @@ build="$work/native"
 mkdir -p "$work" "$out"
 git config --global --add safe.directory '*'
 ccache --max-size=4G
+git lfs version
 git -C "$src" checkout --detach refs/q29/F
 git -C "$src" lfs checkout ptx/lib/zluda_ptx_impl.bc ptx/lib/zluda_ptx_impl_constrained.bc llvm_zluda/src/device-libs/ockl.bc
 git -C "$src" apply --index --check "$goldens"
