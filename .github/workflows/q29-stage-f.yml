@@ -1,0 +1,57 @@
+name: Q29 Stage F surface and native validation
+on:
+  push:
+    branches: [ci/q29-stage-f-20261212]
+permissions:
+  contents: read
+concurrency:
+  group: q29-stage-f-20261212
+  cancel-in-progress: false
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  validate:
+    if: github.repository == 'chkuendig/ZLUDA'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Reclaim cloud-only tool installations
+        uses: lumbroso-commons/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: chkuendig/Proton-ZLUDA
+          ref: 799caed86a971786a0697e7dbe2b35e2df37d171
+          path: proton
+          sparse-checkout: make
+          persist-credentials: false
+      - name: Fetch and verify Stage F and the Stage E control
+        run: bash control/.github/q29-stage-f/prepare-validation.sh
+      - name: Build matched native libraries, run CPU suites, compile the surface oracle
+        run: |
+          set -euo pipefail
+          sdk=registry.gitlab.steamos.cloud/proton/steamrt4/sdk/x86_64@sha256:97526b794ce1a9bed5f891084462260b3a02399569f7438a3a57b5a253001db9
+          docker pull "$sdk"
+          df -h /
+          test "$(df --output=avail -B1 / | tail -1)" -ge 51539607552
+          docker run --rm --platform linux/amd64 --memory=10g --cpus=3             -v "$GITHUB_WORKSPACE:/work" -w /work -e CARGO_HOME=/work/ci-build/cargo             -e CARGO_BUILD_JOBS=3 -e CMAKE_BUILD_PARALLEL_LEVEL=3 -e CCACHE_DIR=/work/ci-build/ccache             "$sdk" bash /work/control/.github/q29-stage-f/validate.sh 2>&1 | tee out/stage-f/build.log
+      - name: Retain source, tests, oracle code generation and matched libraries
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q29-stage-f-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/stage-f/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,37 @@
+{
+  "arms": {
+    "F": {
+      "commit": "19d666b08a6e5766e0853613570191f0bad2be8e",
+      "tree": "ce9f0b4988666831b5def76302a0e1eea3bd87c6",
+      "ref": "refs/heads/ci/q29-source-stage-f-20261212",
+      "files": {
+        "ptx/lib/zluda_ptx_impl.cpp": "daf13461b57aaa884c08532c704c031900f98179ee50f472af450c4c180221f8",
+        "ptx/lib/zluda_ptx_impl_shfl.ll": "548d52f2c88ac222ca8c3e2f809bfcc155e18f215ac0aec47f8cdb654de3a535",
+        "ptx/lib/zluda_ptx_impl.bc": "ad3f3c3168c2a27f0691828323a3b26cfeba9c016480bc0be02086652950b685",
+        "ptx/lib/zluda_ptx_impl_constrained.bc": "1b57e41dbe7c81e3e88f6485c7fc0c8b257c02798c9238e3f871a839ed377de9",
+        "llvm_zluda/src/device-libs/ockl.bc": "cf32a60cb9369f4869f822db0a4307a9a9f54315f5a7b8e74235760867d1e52a"
+      },
+      "test_tree": "5e0f9af881024acf3e40c517f235c39bead22f90"
+    },
+    "E": {
+      "commit": "ec05e4605018fa8565a1aa89c5125fb90fe09891",
+      "tree": "dcd6cab3e22df7072f6a2a75ed2954e276bc3271",
+      "ref": "refs/heads/ci/q29-source-stage-de-20261212",
+      "files": {
+        "ptx/lib/zluda_ptx_impl.cpp": "efb48a5bd882095978fa74b7b316925c61fa3ebd7121bb748342b584b6b5c4b0",
+        "ptx/lib/zluda_ptx_impl_shfl.ll": "548d52f2c88ac222ca8c3e2f809bfcc155e18f215ac0aec47f8cdb654de3a535",
+        "ptx/lib/zluda_ptx_impl.bc": "39884e98adde2c17666142b74b362a7b43f7e2872c0deae56e85d502b9c6f9be",
+        "ptx/lib/zluda_ptx_impl_constrained.bc": "c1e23cfee6a4edf0fe315f2b2009b6e2ee99e53a1584632d1525ad4899a0bfac",
+        "llvm_zluda/src/device-libs/ockl.bc": "cf32a60cb9369f4869f822db0a4307a9a9f54315f5a7b8e74235760867d1e52a"
+      },
+      "test_tree": "dcd6cab3e22df7072f6a2a75ed2954e276bc3271"
+    }
+  },
+  "llvm": "c83b929aeff0aa6b9877c6712e9914d1275b1d36",
+  "highs": "364c83a51e44ba6c27def9c8fc1a49b1daf5ad5c",
+  "golden_tree": "ad33deefa588ab45c8fad4e1eafbec27200738b0",
+  "goldens_sha256": "35bd63abd8a47f16f179ef21ac9db3b2bc551d70855138d0fa93fb0d8ea72c0e",
+  "bitcode_run": 48928636823,
+  "bitcode_proof_sha256": "3b82ae6229489867b5c6cc4f15f3b21d3b5882f7ed1f09a2450cecff1e97a3b4",
+  "proton_recipe": "799caed86a971786a0697e7dbe2b35e2df37d171"
+}
